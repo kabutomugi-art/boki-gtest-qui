@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>簿記2級・G検定 クイズアプリ</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="簿記2級・G検定" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning-bg: #fef9c3;
+      --warning-text: #854d0e;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --success: #22c55e;
+      --success-bg: #14532d;
+      --danger: #ef4444;
+      --danger-bg: #7f1d1d;
+      --warning-bg: #422006;
+      --warning-text: #fef08a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg); }
+    .btn-danger { background: var(--danger); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .option-btn.correct { background: var(--success-bg); border-color: var(--success); }
+    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger); }
+    .option-key {
+      font-weight: 700;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .explanation {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 0.94rem;
+    }
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 16px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .stat-num { font-size: 1.6rem; font-weight: 700; }
+    .hidden { display: none; }
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">📘 簿記2級・G検定 クイズ</div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="themeToggle" type="button">🌙 切替</button>
+      </div>
+    </header>
+
+    <div id="installBanner" class="install-banner">
+      <span>ホーム画面に追加してアプリとして使えます</span>
+      <button class="btn" id="installBtn" style="width:auto; padding:6px 14px; font-size:0.85rem;" type="button">インストール</button>
+    </div>
+
+    <!-- Home Screen -->
+    <section id="homeScreen">
+      <div class="card">
+        <h2 style="margin-top:0;">学習メニュー</h2>
+        <p class="muted">全24問収録（商業簿記8問・工業簿記8問・G検定8問）。間違えた問題は自動で保存され、復習モードで解き直せます。</p>
+        <div class="grid" style="margin-bottom:16px;">
+          <div style="background:var(--bg); padding:12px; border-radius:10px; text-align:center;">
+            <div class="muted">復習待ち（誤答）</div>
+            <div class="stat-num" id="wrongCount">0</div>
+          </div>
+          <div style="background:var(--bg); padding:12px; border-radius:10px; text-align:center;">
+            <div class="muted">累計回答数</div>
+            <div class="stat-num" id="totalAnswered">0</div>
+          </div>
+        </div>
+        <div style="display:grid; gap:10px;">
+          <button class="btn" onclick="startQuiz('all')">全範囲から出題（24問）</button>
+          <div class="grid">
+            <button class="btn btn-secondary" onclick="startQuiz('商業簿記')">商業簿記（8問）</button>
+            <button class="btn btn-secondary" onclick="startQuiz('工業簿記')">工業簿記（8問）</button>
+            <button class="btn btn-secondary" onclick="startQuiz('G検定')">G検定（8問）</button>
+          </div>
+          <button class="btn btn-danger" id="reviewBtn" onclick="startQuiz('review')">間違えた問題を復習（0問）</button>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <button class="icon-btn" onclick="resetHistory()" type="button">学習履歴をリセット</button>
+      </div>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quizScreen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" id="qCategory">カテゴリ</span>
+          <span class="muted" id="qProgress">1 / 10</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <h3 id="qText" style="margin:8px 0 16px;">問題文</h3>
+        <div id="optionsArea"></div>
+        <div id="explanationArea" class="explanation hidden"></div>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn btn-secondary" style="width:auto;" onclick="goHome()" type="button">中断</button>
+          <button class="btn hidden" id="nextBtn" onclick="nextQuestion()" type="button">次の問題へ (Enter)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="resultScreen" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2 style="margin-top:0;">お疲れさまでした！</h2>
+        <div class="stat-num" id="scoreText" style="margin:12px 0;">0 / 0</div>
+        <p class="muted" id="scoreComment"></p>
+        <div style="display:grid; gap:10px; margin-top:20px;">
+          <button class="btn btn-danger hidden" id="resultReviewBtn" onclick="startQuiz('review')">間違えた問題を復習する</button>
+          <button class="btn" onclick="goHome()">メニューに戻る</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // 商業簿記 (8問)
+      { id: "c1", cat: "商業簿記", q: "決算において、帳簿数量100個・実地数量95個、原価1,000円/個、時価900円/個であった。棚卸減耗損の金額はいくらか？", options: ["5,000円", "9,500円", "10,000円", "4,500円"], ans: 0, exp: "棚卸減耗損 ＝ (帳簿数量 － 実地数量) × 原価 ＝ (100 － 95) × 1,000 ＝ 5,000円。数量のズレは必ず「原価」を掛けます。" },
+      { id: "c2", cat: "商業簿記", q: "上の問題（帳簿100個・実地95個、原価1,000円、時価900円）における商品評価損の金額はいくらか？", options: ["5,000円", "9,500円", "10,000円", "4,500円"], ans: 1, exp: "商品評価損 ＝ (原価 － 時価) × 実地数量 ＝ (1,000 － 900) × 95 ＝ 9,500円。単価の低下は実際に残っている「実地数量」に掛けます。" },
+      { id: "c3", cat: "商業簿記", q: "決算整理において、期末商品の時価が原価を上回った場合、商品評価損はどのように処理するか？", options: ["時価と原価の差額を評価益として計上する", "商品評価損は計上せず（0円）、原価のまま評価する", "差額を繰越商品に加算する", "売上原価から直接控除する"], ans: 1, exp: "低価法では「原価 ＞ 時価」のときだけ評価損を計上します。時価が高い場合は保守主義の原則から評価益を計上せず、原価のままにします。" },
+      { id: "c4", cat: "商業簿記", q: "税効果会計において、将来減算一時差異が100,000円生じ、法定実効税率が30％のとき、繰延税金資産の計上額は？", options: ["30,000円", "70,000円", "100,000円", "3,000円"], ans: 0, exp: "繰延税金資産 ＝ 将来減算一時差異 × 法定実効税率 ＝ 100,000 × 30% ＝ 30,000円。（借）繰延税金資産 30,000 / （貸）法人税等調整額 30,000。" },
+      { id: "c5", cat: "商業簿記", q: "連結財務諸表の作成において、親会社が子会社に販売した商品のうち、期末に子会社に残っている未実現利益はどう処理するか？", options: ["全額を売上高から控除し、商品を減額する", "全額を売上原価に加算し、商品を減額する", "親会社持分相当額のみ消去する", "消去せずそのまま計上する"], ans: 1, exp: "ダウンストリーム（親→子）の未実現利益は、（借）売上原価 / （貸）商品 で全額消去します。" },
+      { id: "c6", cat: "商業簿記", q: "その他有価証券を期末に時価評価し、評価差額（益）が生じた場合の仕訳（全部純資産直入法）として正しいものは？", options: ["（借）その他有価証券 / （貸）有価証券評価益", "（借）その他有価証券 / （貸）その他有価証券評価差額金", "（借）投資有価証券 / （貸）受取利息", "（借）その他有価証券評価差額金 / （貸）その他有価証券"], ans: 1, exp: "その他有価証券の評価差額はP/Lではなく純資産の部（その他有価証券評価差額金）に計上します。" },
+      { id: "c7", cat: "商業簿記", q: "ファイナンス・リース取引（所有権移転外・利子込み法）で、リース資産の減価償却期間は原則として何年か？", options: ["経済的耐用年数", "リース期間（残存価額ゼロ）", "5年固定", "法定耐用年数の2倍"], ans: 1, exp: "所有権移転外ファイナンス・リースは、原則として「リース期間」を償却年数とし、残存価額はゼロで償却します。" },
+      { id: "c8", cat: "商業簿記", q: "仮払法人税等が150,000円あり、決算で確定した法人税等が400,000円のとき、貸借対照表の「未払法人税等」はいくらになるか？", options: ["400,000円", "250,000円", "150,000円", "550,000円"], ans: 1, exp: "中間納付済みの仮払法人税等を差し引いた残額 400,000 － 150,000 ＝ 250,000円 が未払法人税等になります。" },
+      // 工業簿記 (8問)
+      { id: "i1", cat: "工業簿記", q: "原価差異において「不利差異（借方差異）」が生じた場合、損益計算書（P/L）の売上原価に対してどう処理するか？", options: ["売上原価に加算する", "売上原価から控除する", "営業外費用に計上する", "処理しない"], ans: 0, exp: "不利差異（借方差異）は「予定・標準より実際コストが高くついた」ことを意味するため、売上原価にプラス（加算）します。" },
+      { id: "i2", cat: "工業簿記", q: "直接材料費の価格差異を求める計算式として正しいものはどれか？", options: ["(標準価格 － 実際価格) × 標準消費量", "(標準価格 － 実際価格) × 実際消費量", "(標準消費量 － 実際消費量) × 実際価格", "(実際価格 － 標準価格) × 実際消費量"], ans: 1, exp: "価格差異 ＝ (標準価格 － 実際価格) × 実際消費量。基準（予定・標準）から実際を引く形にすると符号がそのまま有利(＋)/不利(－)になります。" },
+      { id: "i3", cat: "工業簿記", q: "シュラッター図で製造間接費差異を「予算差異」と「操業度差異」に分析するとき、基準操業度と実際操業度の差に掛ける単価は？", options: ["変動費率", "固定費率", "標準配賦率（合計）", "実際配賦率"], ans: 1, exp: "操業度差異 ＝ (実際操業度 － 基準操業度) × 固定費率。固定費をどれだけ回収できたかを見る差異です。" },
+      { id: "i4", cat: "工業簿記", q: "期首仕掛品がなく、期末仕掛品が期首より増加した（生産量 ＞ 販売量）場合、全部原価計算と直接原価計算の営業利益はどうなるか？", options: ["全部原価計算のほうが大きい", "直接原価計算のほうが大きい", "両者は一致する", "判定できない"], ans: 0, exp: "在庫が増えると、全部原価計算では固定製造間接費の一部が期末在庫に繰り越されて当期の費用が抑えられるため、全部原価計算の営業利益が大きくなります。" },
+      { id: "i5", cat: "工業簿記", q: "CVP分析において、販売単価1,000円、変動費率600円/個、固定費800,000円のとき、損益分岐点販売量はいくつか？", options: ["800個", "1,333個", "2,000個", "4,000個"], ans: 2, exp: "貢献利益単価 ＝ 1,000 － 600 ＝ 400円/個。損益分岐点販売量 ＝ 固定費 ÷ 貢献利益単価 ＝ 800,000 ÷ 400 ＝ 2,000個。" },
+      { id: "i6", cat: "工業簿記", q: "本社工場会計において、工場から本社へ製品を転送したときの工場側の仕訳は？", options: ["（借）製品 / （貸）本社", "（借）本社 / （貸）製品", "（借）売上原価 / （貸）製品", "（借）現金 / （貸）工場"], ans: 1, exp: "工場が製品を本社に引き渡すと、（借）本社 / （貸）製品 と記帳します。「本社」勘定は決算で相殺消去される照合勘定です。" },
+      { id: "i7", cat: "工業簿記", q: "直接材料費の数量差異で、標準消費量500kg、実際消費量520kg、標準価格100円/kg、実際価格95円/kg のとき、数量差異は？", options: ["2,000円（不利差異）", "2,000円（有利差異）", "1,900円（不利差異）", "2,600円（有利差異）"], ans: 0, exp: "数量差異 ＝ (標準消費量 － 実際消費量) × 標準価格 ＝ (500 － 520) × 100 ＝ －2,000円（不利差異）。" },
+      { id: "i8", cat: "工業簿記", q: "直接原価計算における「固定販売費及び一般管理費」の扱いはどれか？", options: ["製品原価に含める", "期間原価として当期の費用にする", "仕掛品に配賦する", "製造間接費に振り替える"], ans: 1, exp: "固定販管費は全部原価計算でも直接原価計算でも「期間原価」として全額発生期の費用とします。" },
+      // G検定 (8問)
+      { id: "g1", cat: "G検定", q: "機械学習において、訓練データには高い精度を示すが、未知のテストデータに対して精度が下がる現象を何というか？", options: ["アンダーフィッティング", "過学習（オーバーフィッティング）", "勾配消失", "次元削減"], ans: 1, exp: "過学習はモデルが訓練データのノイズまで学習しすぎて汎化性能が低下する現象です。正則化やドロップアウトで対策します。" },
+      { id: "g2", cat: "G検定", q: "CNN（畳み込みニューラルネットワーク）で、特徴マップのサイズを縮小し位置のズレに対する頑健性を高める層は？", options: ["全結合層", "プーリング層", "埋め込み層", "ドロップアウト層"], ans: 1, exp: "プーリング層（Max Poolingなど）は解像度を下げて計算量を減らし、多少の平行移動に強い特徴表現を得ます。" },
+      { id: "g3", cat: "G検定", q: "Transformer アーキテクチャで中心的な役割を果たし、入力系列内の各トークン間の関連度を計算する機構は？", options: ["LSTM", "Self-Attention（自己注意機構）", "Batch Normalization", "Bagging"], ans: 1, exp: "TransformerはRNNを使わず、Self-Attentionによって並列計算を可能にし、長距離の依存関係を効率的に捉えます。" },
+      { id: "g4", cat: "G検定", q: "二値分類の評価指標で「実際に陽性であるデータのうち、正しく陽性と予測できた割合」を表すものは？", options: ["適合率（Precision）", "再現率（Recall）", "正解率（Accuracy）", "AUC"], ans: 1, exp: "再現率（Recall）＝ TP / (TP + FN)。病気の検査など「見逃しを減らしたい」ときに重視されます。" },
+      { id: "g5", cat: "G検定", q: "活性化関数 ReLU（Rectified Linear Unit）の定義として正しいものは？", options: ["f(x) = 1 / (1 + exp(-x))", "f(x) = max(0, x)", "f(x) = tanh(x)", "f(x) = x^2"], ans: 1, exp: "ReLUは入力が0以下なら0、0より大きければそのまま出力する関数で、勾配消失問題が起きにくいのが特徴です。" },
+      { id: "g6", cat: "G検定", q: "教師なし学習の手法に分類されるものはどれか？", options: ["サポートベクターマシン（SVM）", "ランダムフォレスト", "k-means（k平均法）", "ロジスティック回帰"], ans: 2, exp: "k-means法は正解ラベルを使わずにデータを指定した数のクラスタに分ける教師なし学習（クラスタリング）の代表手法です。" },
+      { id: "g7", cat: "G検定", q: "ディープラーニングの学習で、層が深くなるにつれて誤差逆伝播の勾配が小さくなり重みが更新されにくくなる問題は？", options: ["次元の呪い", "勾配消失問題", "フレーム問題", "シンボルグラウンディング問題"], ans: 1, exp: "シグモイド関数を多層で重ねると微分値の掛け算が0に近づき、入力層に近い重みが学習されにくくなるのが勾配消失問題です。" },
+      { id: "g8", cat: "G検定", q: "日本の著作権法（第30条の4）では、AIの学習用データとして著作物を利用することは原則としてどう扱われるか？", options: ["一切禁止されている", "情報解析目的など非享受目的であれば原則許諾不要", "商用利用でなければ常に許諾必要", "著作者の死後のみ利用可能"], ans: 1, exp: "第30条の4により、表現を享受する目的でない情報解析（AI学習など）は原則として許諾なく利用できますが、著作権者の利益を不当に害する場合は例外となります。" }
+    ];
+
+    const STORAGE_WRONG = "quiz_pwa_wrong_ids";
+    const STORAGE_TOTAL = "quiz_pwa_total_answered";
+    const STORAGE_THEME = "quiz_pwa_theme";
+
+    let currentList = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const getWrongIds = () => JSON.parse(localStorage.getItem(STORAGE_WRONG) || "[]");
+    const saveWrongIds = (ids) => localStorage.setItem(STORAGE_WRONG, JSON.stringify([...new Set(ids)]));
+    const getTotal = () => Number(localStorage.getItem(STORAGE_TOTAL) || 0);
+    const incTotal = () => localStorage.setItem(STORAGE_TOTAL, String(getTotal() + 1));
+
+    function updateHomeStats() {
+      const wrong = getWrongIds();
+      document.getElementById("wrongCount").textContent = wrong.length;
+      document.getElementById("totalAnswered").textContent = getTotal();
+      const reviewBtn = document.getElementById("reviewBtn");
+      reviewBtn.textContent = `間違えた問題を復習（${wrong.length}問）`;
+      reviewBtn.disabled = wrong.length === 0;
+      reviewBtn.style.opacity = wrong.length === 0 ? "0.5" : "1";
+    }
+
+    function showScreen(id) {
+      ["homeScreen", "quizScreen", "resultScreen"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function goHome() {
+      updateHomeStats();
+      showScreen("homeScreen");
+    }
+
+    function startQuiz(mode) {
+      if (mode === "all") {
+        currentList = [...QUESTIONS];
+      } else if (mode === "review") {
+        const wrong = getWrongIds();
+        currentList = QUESTIONS.filter(q => wrong.includes(q.id));
+      } else {
+        currentList = QUESTIONS.filter(q => q.cat === mode);
+      }
+      if (currentList.length === 0) return;
+      currentList.sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      score = 0;
+      showScreen("quizScreen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = currentList[currentIndex];
+      document.getElementById("qCategory").textContent = item.cat;
+      document.getElementById("qProgress").textContent = `${currentIndex + 1} / ${currentList.length}`;
+      document.getElementById("progressFill").style.width = `${(currentIndex / currentList.length) * 100}%`;
+      document.getElementById("qText").textContent = item.q;
+      const expArea = document.getElementById("explanationArea");
+      expArea.classList.add("hidden");
+      expArea.textContent = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      const area = document.getElementById("optionsArea");
+      area.innerHTML = "";
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.type = "button";
+        btn.innerHTML = `<span class="option-key">${idx + 1}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(idx);
+        area.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx) {
+      if (answered) return;
+      answered = true;
+      incTotal();
+      const item = currentList[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add("correct");
+        else if (i === idx) b.classList.add("wrong");
+      });
+
+      let wrong = getWrongIds();
+      if (idx === item.ans) {
+        score++;
+        wrong = wrong.filter(id => id !== item.id);
+      } else {
+        wrong.push(item.id);
+      }
+      saveWrongIds(wrong);
+
+      const expArea = document.getElementById("explanationArea");
+      expArea.textContent = (idx === item.ans ? "⭕ 正解！ " : "❌ 不正解。 ") + item.exp;
+      expArea.classList.remove("hidden");
+      document.getElementById("nextBtn").classList.remove("hidden");
+      document.getElementById("nextBtn").textContent = currentIndex + 1 === currentList.length ? "結果を見る (Enter)" : "次の問題へ (Enter)";
+    }
+
+    function nextQuestion() {
+      if (currentIndex + 1 < currentList.length) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        document.getElementById("progressFill").style.width = "100%";
+        document.getElementById("scoreText").textContent = `${score} / ${currentList.length}`;
+        const rate = Math.round((score / currentList.length) * 100);
+        document.getElementById("scoreComment").textContent = `正答率 ${rate}%`;
+        const wrongCount = getWrongIds().length;
+        const rBtn = document.getElementById("resultReviewBtn");
+        rBtn.classList.toggle("hidden", wrongCount === 0);
+        showScreen("resultScreen");
+      }
+    }
+
+    function resetHistory() {
+      if (confirm("学習履歴と復習リストをリセットしますか？")) {
+        localStorage.removeItem(STORAGE_WRONG);
+        localStorage.removeItem(STORAGE_TOTAL);
+        updateHomeStats();
+      }
+    }
+
+    // Theme
+    const themeToggle = document.getElementById("themeToggle");
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(STORAGE_THEME, t);
+    }
+    applyTheme(localStorage.getItem(STORAGE_THEME) || "light");
+    themeToggle.onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    };
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("quizScreen").classList.contains("hidden")) return;
+      if (!answered && ["1","2","3","4"].includes(e.key)) {
+        selectAnswer(Number(e.key) - 1);
+      } else if (answered && e.key === "Enter") {
+        nextQuestion();
+      }
+    });
+
+    // Service Worker & PWA Install
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBanner").style.display = "flex";
+    });
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBanner").style.display = "none";
+    });
+
+    updateHomeStats();
+  </script>
+</body>
+</html>
