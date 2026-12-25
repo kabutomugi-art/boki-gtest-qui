@@ -1,17 +1,10 @@
 {
-  "name": "簿記2級・G検定 クイズアプリ",
-  "short_name": "簿記・G検定",
-  "description": "日商簿記2級（商業・工業）とG検定の4択学習クイズアプリ",
+  "name": "日商簿記2級 大問別クイズ",
+  "short_name": "簿記2級クイズ",
+  "description": "日商簿記2級（第1問〜第5問）の大問別・全70問学習クイズアプリ",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
-  "theme_color": "#2563eb",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "theme_color": "#1e40af",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
